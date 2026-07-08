@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Card Maker v33.1.1</title>
+  <link rel="manifest" href="manifest.json?v=34.1.8">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CC Maker">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Cinzel:wght@400..900&family=Orbitron:wght@400..900&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css?v=34.1.8">
+  <link rel="stylesheet" href="css/panel.css?v=34.1.8">
+  <link rel="stylesheet" href="css/card.css?v=34.1.8">
+
+<style>
+.panel-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.panel-title-row h2{margin:0;}
+.guide-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 10px;border-radius:999px;background:#eef5ff;color:#2563eb;text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap;border:1px solid rgba(37,99,235,.18);}
+.guide-button:hover{background:#dbeafe;}
+.mobile-floating-actions .guide-floating{background:#f8fafc;color:#1e293b;}
+@media (max-width: 860px){.guide-button{font-size:12px;padding:7px 9px;}}
+</style>
+
+
+<style>
+/* v32: compact accordion editor */
+.v32-accordion-root{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.v32-section{border:1px solid rgba(15,23,42,.12);border-radius:16px;background:rgba(255,255,255,.78);box-shadow:0 8px 24px rgba(15,23,42,.06);overflow:hidden;}
+.v32-section>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;font-weight:900;color:#1f2937;list-style:none;user-select:none;}
+.v32-section>summary::-webkit-details-marker{display:none;}
+.v32-section>summary::after{content:'▶';font-size:12px;color:#64748b;transition:transform .18s ease;}
+.v32-section[open]>summary::after{transform:rotate(90deg);}
+.v32-section-body{padding:0 16px 16px;border-top:1px solid rgba(15,23,42,.08);animation:v32fade .18s ease;}
+@keyframes v32fade{from{opacity:.4;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.v32-section-body>label:first-child,.v32-section-body>.job-group:first-child{margin-top:14px;}
+.v32-section .hint-text{font-size:12px;line-height:1.55;}
+.v32-help{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:900;margin-left:auto;}
+.v32-help[data-tip]::before{content:attr(data-tip);display:none;position:absolute;z-index:30;max-width:260px;background:#111827;color:#fff;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.22);transform:translate(-205px,28px);}
+.v32-help:hover::before,.v32-help:focus::before{display:block;}
+.v32-job-accordion{border:1px solid rgba(15,23,42,.1);border-radius:12px;margin:10px 0;background:rgba(248,250,252,.75);overflow:hidden;}
+.v32-job-accordion>summary{padding:10px 12px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+.v32-job-accordion>summary::-webkit-details-marker{display:none;}
+.v32-job-accordion>summary::after{content:'開く';font-size:11px;color:#64748b;}
+.v32-job-accordion[open]>summary::after{content:'閉じる';}
+.v32-job-accordion .main-job-buttons,.v32-job-accordion .sub-job-buttons{padding:0 10px 12px;}
+.v32-hidden{display:none!important;}
+.v32-section-save .v32-section-body{display:grid;gap:10px;}
+.v32-section-save button{width:100%;}
+.v32-compact-note{font-size:12px;line-height:1.55;color:#64748b;margin:10px 0 0;}
+@media (max-width:860px){
+  .panel{padding-bottom:110px;}
+  .v32-section>summary{padding:13px 14px;font-size:15px;}
+  .v32-section-body{padding:0 12px 14px;}
+  .v32-help[data-tip]::before{transform:translate(-190px,26px);max-width:220px;}
+  .main-job-buttons,.sub-job-buttons,.spread-job-options{grid-template-columns:1fr 1fr!important;gap:8px!important;}
+}
+</style>
+
+</head>
+
+<body class="mobile-edit">
+
+<div class="mobile-tabs" aria-label="スマホ表示切替">
+  <button id="editTabButton" class="active" type="button">編集</button>
+  <button id="layoutTabButton" type="button">レイアウト</button>
+  <button id="previewTabButton" type="button">確認</button>
+</div>
+
+<div class="mobile-floating-actions">
+  <button id="floatingSaveButton" type="button">保存 / 共有</button>
+  <button id="installPwaButton" type="button" hidden>アプリ化</button>
+</div>
+
+<div id="iosInstallHint" class="ios-install-hint" hidden>
+  iPhoneはSafariの共有ボタンから「ホーム画面に追加」を選んでください。
+</div>
+
+<div class="container">
+
+  <aside class="panel">
+    <div class="panel-title-row">
+      <h2>カード編集</h2>
+      <a class="guide-button" href="guide.html" target="_blank" rel="noopener" aria-label="使い方ガイドを開く">ⓘ 使い方</a>
+    </div>
+
+<div class="notice-box">
+  <strong>⚠ ご利用にあたっての注意</strong>
+  <p>
+    このツールで作成したカードは、FINAL FANTASY XIV のキャラクターを対象としています。<br>
+    それ以外の作品・版権キャラクターへのご使用はお控えください。
+  </p>
+</div>
+
+
+    <label>名前</label>
+    <input id="nameInput" type="text" placeholder="名前">
+
+<label>メインジョブ</label>
+
+<div class="job-group">
+  <div class="job-title">初期ジョブ</div>
+  <div class="main-job-buttons">
+    <label><input type="radio" name="mainJob" value="剣術士">剣術士</label>
+    <label><input type="radio" name="mainJob" value="斧術士">斧術士</label>
+    <label><input type="radio" name="mainJob" value="格闘士">格闘士</label>
+    <label><input type="radio" name="mainJob" value="槍術士">槍術士</label>
+    <label><input type="radio" name="mainJob" value="弓術士">弓術士</label>
+    <label><input type="radio" name="mainJob" value="呪術士">呪術士</label>
+    <label><input type="radio" name="mainJob" value="巴術士">巴術士</label>
+    <label><input type="radio" name="mainJob" value="幻術士">幻術士</label>
+    <label><input type="radio" name="mainJob" value="双剣士">双剣士</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">ファイター</div>
+  <div class="main-job-buttons">
+    <label><input type="radio" name="mainJob" value="ナイト">ナイト</label>
+    <label><input type="radio" name="mainJob" value="戦士">戦士</label>
+    <label><input type="radio" name="mainJob" value="暗黒騎士">暗黒騎士</label>
+    <label><input type="radio" name="mainJob" value="ガンブレイカー">ガンブレイカー</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">ヒーラー</div>
+  <div class="main-job-buttons">
+    <label><input type="radio" name="mainJob" value="白魔道士">白魔道士</label>
+    <label><input type="radio" name="mainJob" value="学者">学者</label>
+    <label><input type="radio" name="mainJob" value="占星術師">占星術師</label>
+    <label><input type="radio" name="mainJob" value="賢者">賢者</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">近接DPS</div>
+  <div class="main-job-buttons">
+    <label><input type="radio" name="mainJob" value="モンク">モンク</label>
+    <label><input type="radio" name="mainJob" value="竜騎士">竜騎士</label>
+    <label><input type="radio" name="mainJob" value="忍者">忍者</label>
+    <label><input type="radio" name="mainJob" value="侍">侍</label>
+    <label><input type="radio" name="mainJob" value="リーパー">リーパー</label>
+    <label><input type="radio" name="mainJob" value="ヴァイパー">ヴァイパー</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">遠隔物理DPS</div>
+  <div class="main-job-buttons">
+    <label><input type="radio" name="mainJob" value="吟遊詩人">吟遊詩人</label>
+    <label><input type="radio" name="mainJob" value="機工士">機工士</label>
+    <label><input type="radio" name="mainJob" value="踊り子">踊り子</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">遠隔魔法DPS</div>
+  <div class="main-job-buttons">
+    <label><input type="radio" name="mainJob" value="黒魔道士">黒魔道士</label>
+    <label><input type="radio" name="mainJob" value="召喚士">召喚士</label>
+    <label><input type="radio" name="mainJob" value="赤魔道士">赤魔道士</label>
+    <label><input type="radio" name="mainJob" value="ピクトマンサー">ピクトマンサー</label>
+  </div>
+</div>
+
+<hr>
+
+<label>サブジョブ</label>
+
+<label class="check">
+  <input id="subjobToggle" type="checkbox" checked>
+  サブジョブ欄を表示する
+</label>
+
+<div id="subJobOptions">
+
+<div class="job-group">
+  <div class="job-title">初期ジョブ</div>
+  <div class="sub-job-buttons">
+    <label><input type="checkbox" value="剣術士">剣術士</label>
+    <label><input type="checkbox" value="斧術士">斧術士</label>
+    <label><input type="checkbox" value="格闘士">格闘士</label>
+    <label><input type="checkbox" value="槍術士">槍術士</label>
+    <label><input type="checkbox" value="弓術士">弓術士</label>
+    <label><input type="checkbox" value="呪術士">呪術士</label>
+    <label><input type="checkbox" value="巴術士">巴術士</label>
+    <label><input type="checkbox" value="幻術士">幻術士</label>
+    <label><input type="checkbox" value="双剣士">双剣士</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">ファイター</div>
+  <div class="sub-job-buttons">
+    <label><input type="checkbox" value="ナイト">ナイト</label>
+    <label><input type="checkbox" value="戦士">戦士</label>
+    <label><input type="checkbox" value="暗黒騎士">暗黒騎士</label>
+    <label><input type="checkbox" value="ガンブレイカー">ガンブレイカー</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">ヒーラー</div>
+  <div class="sub-job-buttons">
+    <label><input type="checkbox" value="白魔道士">白魔道士</label>
+    <label><input type="checkbox" value="学者">学者</label>
+    <label><input type="checkbox" value="占星術師">占星術師</label>
+    <label><input type="checkbox" value="賢者">賢者</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">近接DPS</div>
+  <div class="sub-job-buttons">
+    <label><input type="checkbox" value="モンク">モンク</label>
+    <label><input type="checkbox" value="竜騎士">竜騎士</label>
+    <label><input type="checkbox" value="忍者">忍者</label>
+    <label><input type="checkbox" value="侍">侍</label>
+    <label><input type="checkbox" value="リーパー">リーパー</label>
+    <label><input type="checkbox" value="ヴァイパー">ヴァイパー</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">遠隔物理DPS</div>
+  <div class="sub-job-buttons">
+    <label><input type="checkbox" value="吟遊詩人">吟遊詩人</label>
+    <label><input type="checkbox" value="機工士">機工士</label>
+    <label><input type="checkbox" value="踊り子">踊り子</label>
+  </div>
+</div>
+
+<div class="job-group">
+  <div class="job-title">遠隔魔法DPS</div>
+  <div class="sub-job-buttons">
+    <label><input type="checkbox" value="黒魔道士">黒魔道士</label>
+    <label><input type="checkbox" value="召喚士">召喚士</label>
+    <label><input type="checkbox" value="赤魔道士">赤魔道士</label>
+    <label><input type="checkbox" value="ピクトマンサー">ピクトマンサー</label>
+  </div>
+</div>
+
+</div>
+
+    <label>ジョブ見出し</label>
+    <select id="headingLanguageSelect">
+      <option value="kana">カタカナ</option>
+      <option value="en">English</option>
+    </select>
+
+    <label class="check">
+      <input id="jobGuideLineToggle" type="checkbox" checked>
+      見出し下ラインを表示する
+    </label>
+
+    <label>活動時間</label>
+    <label class="check">
+      <input id="activityToggle" type="checkbox" checked>
+      活動時間スケールバーを表示する
+    </label>
+    <div class="activity-controls">
+      <div>
+        <label for="activityStart">開始</label>
+        <input id="activityStart" type="range" min="0" max="24" step="1" value="21">
+        <span id="activityStartLabel">21:00</span>
+      </div>
+      <div>
+        <label for="activityEnd">終了</label>
+        <input id="activityEnd" type="range" min="0" max="24" step="1" value="24">
+        <span id="activityEndLabel">24:00</span>
+      </div>
+    </div>
+
+    <label>自己アピール</label>
+    <textarea id="descInput" placeholder="自己アピール"></textarea>
+
+    <label>活動ワールド</label>
+    <select id="worldSelect">
+      <option value="">未選択</option>
+
+      <optgroup label="JP / Elemental">
+        <option>Aegis</option><option>Atomos</option><option>Carbuncle</option><option>Garuda</option>
+        <option>Gungnir</option><option>Kujata</option><option>Tonberry</option><option>Typhon</option>
+      </optgroup>
+
+      <optgroup label="JP / Gaia">
+        <option>Alexander</option><option>Bahamut</option><option>Durandal</option><option>Fenrir</option>
+        <option>Ifrit</option><option>Ridill</option><option>Tiamat</option><option>Ultima</option>
+      </optgroup>
+
+      <optgroup label="JP / Mana">
+        <option>Anima</option><option>Asura</option><option>Chocobo</option><option>Hades</option>
+        <option>Ixion</option><option>Masamune</option><option>Pandaemonium</option><option>Titan</option>
+      </optgroup>
+
+      <optgroup label="JP / Meteor">
+        <option>Belias</option><option>Mandragora</option><option>Ramuh</option><option>Shinryu</option>
+        <option>Unicorn</option><option>Valefor</option><option>Yojimbo</option><option>Zeromus</option>
+      </optgroup>
+
+      <optgroup label="NA / Aether">
+        <option>Adamantoise</option><option>Cactuar</option><option>Faerie</option><option>Gilgamesh</option>
+        <option>Jenova</option><option>Midgardsormr</option><option>Sargatanas</option><option>Siren</option>
+      </optgroup>
+
+      <optgroup label="NA / Crystal">
+        <option>Balmung</option><option>Brynhildr</option><option>Coeurl</option><option>Diabolos</option>
+        <option>Goblin</option><option>Malboro</option><option>Mateus</option><option>Zalera</option>
+      </optgroup>
+
+      <optgroup label="NA / Dynamis">
+        <option>Cuchulainn</option><option>Golem</option><option>Halicarnassus</option><option>Kraken</option>
+        <option>Maduin</option><option>Marilith</option><option>Rafflesia</option><option>Seraph</option>
+      </optgroup>
+
+      <optgroup label="NA / Primal">
+        <option>Behemoth</option><option>Excalibur</option><option>Exodus</option><option>Famfrit</option>
+        <option>Hyperion</option><option>Lamia</option><option>Leviathan</option><option>Ultros</option>
+      </optgroup>
+
+      <optgroup label="EU / Chaos">
+        <option>Cerberus</option><option>Louisoix</option><option>Moogle</option><option>Omega</option>
+        <option>Phantom</option><option>Ragnarok</option><option>Sagittarius</option><option>Spriggan</option>
+      </optgroup>
+
+      <optgroup label="EU / Light">
+        <option>Alpha</option><option>Lich</option><option>Odin</option><option>Phoenix</option>
+        <option>Raiden</option><option>Shiva</option><option>Twintania</option><option>Zodiark</option>
+      </optgroup>
+
+      <optgroup label="OC / Materia">
+        <option>Bismarck</option><option>Ravana</option><option>Sephirot</option><option>Sophia</option><option>Zurvan</option>
+      </optgroup>
+    </select>
+
+    <hr>
+
+    <label>写真</label>
+    <input id="photoInput" type="file" accept="image/*">
+
+    <div class="cutout-options">
+      <button id="aiCutoutButton" type="button">AIキャラ切り抜き</button>
+      <button id="aiCutoutUndoButton" type="button" hidden>元の写真に戻す</button>
+      <div id="aiCutoutStatus" class="cutout-status">表紙風（縦型）専用です。写真からキャラクター部分の切り抜きを試みます。</div>
+      <label class="check">
+        <input id="aiCutoutAutoCrop" type="checkbox" checked>
+        透明部分を自動トリミングする
+      </label>
+      <details class="cutout-advanced">
+        <summary>切り抜き詳細設定</summary>
+        <label>境界の強さ</label>
+        <input id="aiCutoutThreshold" type="range" min="5" max="80" value="18">
+        <p class="hint-text">数値を上げるほど背景を強く消します。髪や装飾が欠ける場合は下げてください。</p>
+      </details>
+    </div>
+
+    <label>背景画像</label>
+    <input id="backgroundInput" type="file" accept="image/*">
+
+    <label class="check bg-edit-check">
+      <input id="backgroundEditMode" type="checkbox">
+      背景調整モード
+    </label>
+    <p class="hint-text">ONの間は背景だけドラッグできます。OFFに戻すと通常編集になります。</p>
+
+    <hr>
+
+    <label>カードタイプ</label>
+    <select id="cardTypeSelect"></select>
+
+    <label>テンプレート</label>
+    <select id="templateSelect"></select>
+
+    <div id="frameOptions">
+      <label class="check">
+        <input id="frameToggle" type="checkbox" checked>
+        フレームを使用する
+      </label>
+
+      <div id="noFrameOptions" class="noframe-options">
+        <label>タイトル</label>
+        <input id="titleInput" type="text" placeholder="タイトル">
+
+        <label>コピーライト色</label>
+        <input id="copyrightColor" type="color" value="#ffffff">
+      </div>
+    </div>
+
+    <div id="spreadOptions" class="spread-options" hidden>
+      <label>Magazine Theme（見開きテーマ）</label>
+      <select id="spreadThemeSelect">
+        <option value="parchment">📖 Adventure Record / 羊皮紙</option>
+        <option value="midnight">🌙 Arcane Archive / Midnight</option>
+        <option value="forest">🌿 Botanist Notes / Forest</option>
+        <option value="crimson">🛡 Knight Chronicle / Crimson</option>
+        <option value="obsidian">⚙ Engineering File / Obsidian</option>
+        <option value="silver">📚 Encyclopedia / Silver</option>
+      </select>
+      <p class="hint-text">見開き背景の下地色と、文字・ライン色をまとめて変更します。</p>
+
+      <label>雑誌タイトル</label>
+      <select id="magazineTitlePreset">
+        <option value="CHARACTER FILE">CHARACTER FILE</option>
+        <option value="CHARACTER PROFILE">CHARACTER PROFILE</option>
+        <option value="ADVENTURER'S RECORD">ADVENTURER'S RECORD</option>
+        <option value="WORLD RESIDENT FILE">WORLD RESIDENT FILE</option>
+        <option value="custom">自由入力</option>
+      </select>
+      <input id="magazineTitleCustom" type="text" placeholder="自由入力タイトル" hidden>
+
+      <label class="check">
+        <input id="spreadBindingLineToggle" type="checkbox" checked>
+        中央綴じラインを表示する
+      </label>
+
+      <label class="check">
+        <input id="spreadBindingShadowToggle" type="checkbox" checked>
+        綴じ影を表示する
+      </label>
+
+      <label>見開き背景の透過率</label>
+      <input id="spreadBgOpacity" type="range" min="0" max="100" value="22">
+      <p class="hint-text">現在: <span id="spreadBgOpacityLabel">22%</span></p>
+
+      <label>背景画像の表示範囲</label>
+      <select id="spreadBgMode">
+        <option value="full">全面</option>
+        <option value="left">左ページのみ</option>
+        <option value="right">右ページのみ</option>
+      </select>
+
+      <hr>
+
+      <label>見開き専用：ギャザラー</label>
+      <label class="check">
+        <input id="gathererToggle" type="checkbox" checked>
+        ギャザラー欄を表示する
+      </label>
+      <div id="gathererOptions" class="spread-job-options">
+        <label><input type="checkbox" class="gatherer-job" value="採掘師">採掘師</label>
+        <label><input type="checkbox" class="gatherer-job" value="園芸師">園芸師</label>
+        <label><input type="checkbox" class="gatherer-job" value="漁師">漁師</label>
+      </div>
+
+      <label>見開き専用：クラフター</label>
+      <label class="check">
+        <input id="crafterToggle" type="checkbox" checked>
+        クラフター欄を表示する
+      </label>
+      <div id="crafterOptions" class="spread-job-options">
+        <label><input type="checkbox" class="crafter-job" value="木工師">木工師</label>
+        <label><input type="checkbox" class="crafter-job" value="鍛冶師">鍛冶師</label>
+        <label><input type="checkbox" class="crafter-job" value="甲冑師">甲冑師</label>
+        <label><input type="checkbox" class="crafter-job" value="彫金師">彫金師</label>
+        <label><input type="checkbox" class="crafter-job" value="革細工師">革細工師</label>
+        <label><input type="checkbox" class="crafter-job" value="裁縫師">裁縫師</label>
+        <label><input type="checkbox" class="crafter-job" value="錬金術師">錬金術師</label>
+        <label><input type="checkbox" class="crafter-job" value="調理師">調理師</label>
+      </div>
+    </div>
+
+    <hr>
+
+    <label>フォント</label>
+    <p class="hint-text">ジョブ見出しとジョブ内容は一緒にドラッグできます。サイズ・色・太字はクリックした文字ごとに個別変更できます。</p>
+    <select id="fontSelect">
+      <option value="Noto Sans JP">Noto Sans JP</option>
+      <option value="Cinzel">Cinzel</option>
+      <option value="Orbitron">Orbitron</option>
+      <option value="Bebas Neue">Bebas Neue</option>
+      <option value="serif">serif</option>
+      <option value="sans-serif">sans-serif</option>
+    </select>
+
+    <label>文字サイズ</label>
+    <input id="fontSize" type="range" min="12" max="120" value="60">
+
+    <label>文字色</label>
+    <input id="fontColor" type="color" value="#ffffff">
+
+    <label class="check">
+      <input id="boldCheck" type="checkbox">
+      太字
+    </label>
+
+    <hr>
+
+    <button id="saveButton">PNG保存 / 共有</button>
+    <button id="saveJson">JSON保存</button>
+
+    <label>JSON読込</label>
+    <input id="loadJson" type="file" accept=".json">
+  </aside>
+
+<main class="preview">
+  <div id="landscapePrompt" class="landscape-prompt" aria-live="polite">
+    <div class="landscape-prompt-card">
+      <div class="landscape-prompt-icon">🔄</div>
+      <h3>横向きでご利用ください</h3>
+      <p>見開き風カードは、スマホを横向きにするとレイアウト編集・確認が全画面で見やすくなります。</p>
+      <div class="landscape-prompt-actions">
+        <button id="landscapeFullscreenButton" type="button">横向き全画面で開く</button>
+        <button id="landscapeContinueButton" type="button">このまま続ける</button>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-landscape-toolbar" aria-label="横向き操作バー">
+    <button id="landscapeBackEdit" type="button">編集へ戻る</button>
+    <span id="landscapeModeLabel">レイアウト</span>
+  </div>
+  <div class="mobile-preview-zoom" aria-label="確認画面ズーム">
+    <button id="previewZoomOut" type="button">−</button>
+    <span id="previewZoomLabel">100%</span>
+    <button id="previewZoomIn" type="button">＋</button>
+    <button id="previewZoomReset" type="button">リセット</button>
+  </div>
+  <div class="layout-hint-bar">文字・写真・背景を直接ドラッグできます</div>
+  <div class="card-shell">
+  <div id="card">
+
+    <div id="background"></div>
+    <div id="bindingShadow"></div>
+    <div id="bindingLine"></div>
+
+    <div id="photoArea"></div>
+
+    <img id="frame" alt="">
+
+    <div id="titleText" class="draggable" data-key="title">TITLE</div>
+    <div id="nameText" class="draggable" data-key="name">名前</div>
+    <div id="jobLabelText" class="draggable" data-key="jobLabel">メインジョブ</div>
+    <div id="jobLine" class="job-heading-line"></div>
+    <div id="jobText" class="draggable" data-key="job">メインジョブ</div>
+    <div id="subjobLabelText" class="draggable" data-key="subjobLabel">サブジョブ</div>
+    <div id="subjobLine" class="job-heading-line"></div>
+    <div id="subjobText" class="draggable" data-key="subjob">サブジョブ</div>
+    <div id="gathererLabelText" class="draggable" data-key="gathererLabel">ギャザラー</div>
+    <div id="gathererLine" class="job-heading-line spread-job-line"></div>
+    <div id="gathererText" class="draggable" data-key="gatherer">ギャザラー</div>
+    <div id="crafterLabelText" class="draggable" data-key="crafterLabel">クラフター</div>
+    <div id="crafterLine" class="job-heading-line spread-job-line"></div>
+    <div id="crafterText" class="draggable" data-key="crafter">クラフター</div>
+    <div id="descText" class="draggable" data-key="desc">自己アピール</div>
+    <div id="worldText" class="draggable" data-key="world">活動ワールド</div>
+    <div id="activityLabelText" class="draggable" data-key="activityLabel">アクティブタイム</div>
+    <div id="activityScale" class="activity-scale">
+      <div class="activity-track"><div class="activity-fill"></div></div>
+      <div class="activity-ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="activity-time-text">21:00 - 24:00</div>
+    </div>
+    <div id="copyrightText" class="draggable" data-key="copyright">© SQUARE ENIX</div>
+
+  </div>
+  </div>
+</main>
+
+</div>
+
+<script>
+// v34.1.8: 古いService Worker/キャッシュによる旧保存処理の混入を避けるため、
+// この版では起動時に旧キャッシュを掃除します。
+(function(){
+  try {
+    if (window.caches) {
+      caches.keys().then(keys => Promise.all(keys.filter(k => !String(k).includes("v34.1.8")).map(k => caches.delete(k))));
+    }
+  } catch (e) { console.warn("cache cleanup skipped", e); }
+})();
+</script>
+<script src="templates/templates.js?v=34.1.8"></script>
+<script src="js/script.js?v=34.1.8"></script>
+<script src="js/responsive.js?v=34.1.8"></script>
+<script src="js/mobile-ui.js?v=34.1.8"></script>
+<script src="js/template.js?v=34.1.8"></script>
+<script src="js/ui.js?v=34.1.8"></script>
+<script src="js/upload.js?v=34.1.8"></script>
+<script src="js/onnx-cutout.js?v=34.1.8"></script>
+<script src="js/background-drag.js?v=34.1.8"></script>
+<script src="js/drag.js?v=34.1.8"></script>
+<script src="js/stability.js?v=34.1.8"></script>
+<script src="js/export.js?v=34.1.8"></script>
+
+
+
+<script>
+// v32: 編集パネルを折りたたみ式に再構成する。
+document.addEventListener('DOMContentLoaded', () => {
+  const panel = document.querySelector('.panel');
+  const notice = document.querySelector('.notice-box');
+  if (!panel || !notice || panel.querySelector('.v32-accordion-root')) return;
+
+  const root = document.createElement('div');
+  root.className = 'v32-accordion-root';
+  notice.insertAdjacentElement('afterend', root);
+
+  const tips = {
+    basic: '名前・活動ワールド・自己アピールなど、カードの基本情報を編集します。',
+    job: 'メインジョブは1つ、サブジョブは複数選択できます。見出し表示もここで変更できます。',
+    gather: '見開き風専用のギャザラー／クラフター欄です。未取得の場合はOFFにできます。',
+    design: 'カードタイプ、テンプレート、背景、見開きテーマ、活動時間などを設定します。',
+    text: '選択中の文字のフォント・サイズ・色・太字を変更します。文字はプレビュー上でドラッグできます。',
+    save: 'PNG保存／共有、JSON保存、JSON読込を行います。JSONは再編集用の保存データです。'
+  };
+
+  function makeSection(title, key){
+    const details = document.createElement('details');
+    details.className = 'v32-section v32-section-' + key;
+    details.dataset.section = key;
+    const summary = document.createElement('summary');
+    summary.innerHTML = `<span>${title}</span><span class="v32-help" tabindex="0" data-tip="${tips[key] || ''}">?</span>`;
+    const body = document.createElement('div');
+    body.className = 'v32-section-body';
+    details.append(summary, body);
+    root.appendChild(details);
+    return body;
+  }
+
+  const sections = {
+    basic: makeSection('📁 基本情報', 'basic'),
+    job: makeSection('⚔ ジョブ', 'job'),
+    gather: makeSection('🌿 ギャザラー・クラフター', 'gather'),
+    design: makeSection('🖼 デザイン', 'design'),
+    text: makeSection('✍ 文字編集', 'text'),
+    save: makeSection('💾 保存', 'save')
+  };
+
+  function labelFor(id){
+    const el = document.getElementById(id);
+    if (!el) return null;
+    if (el.parentElement && el.parentElement.tagName === 'LABEL') return el.parentElement;
+    let prev = el.previousElementSibling;
+    while (prev && prev.tagName === 'HR') prev = prev.previousElementSibling;
+    if (prev && prev.tagName === 'LABEL') return prev;
+    return null;
+  }
+
+  function appendControl(body, id, extraIds=[]){
+    const el = document.getElementById(id);
+    if (!el) return;
+    const lab = labelFor(id);
+    if (lab && lab.parentNode) {
+      body.appendChild(lab);
+      if (!lab.contains(el) && el.parentNode) body.appendChild(el);
+    } else if (el.parentNode) {
+      body.appendChild(el);
+    }
+    extraIds.forEach(extraId => {
+      const ex = document.getElementById(extraId);
+      if (ex && ex.parentNode) body.appendChild(ex);
+    });
+  }
+
+  function findTopLabel(text){
+    return Array.from(panel.children).find(el => el.tagName === 'LABEL' && el.textContent.trim() === text);
+  }
+
+  function moveRange(startNode, endNode, body){
+    if (!startNode) return;
+    const nodes = [];
+    let n = startNode;
+    while (n && n !== endNode) {
+      const next = n.nextSibling;
+      if (n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim())) nodes.push(n);
+      n = next;
+    }
+    nodes.forEach(node => body.appendChild(node));
+  }
+
+  // 基本情報：指定順に並べ直し
+  appendControl(sections.basic, 'nameInput');
+  appendControl(sections.basic, 'worldSelect');
+  appendControl(sections.basic, 'descInput');
+  const basicNote = document.createElement('p');
+  basicNote.className = 'v32-compact-note';
+  basicNote.textContent = 'よく使う基本情報だけをまとめています。文字の位置はプレビュー上で直接ドラッグできます。';
+  sections.basic.appendChild(basicNote);
+
+  // ジョブ：メイン〜サブ〜見出し設定
+  const mainLabel = findTopLabel('メインジョブ');
+  const subLabel = findTopLabel('サブジョブ');
+  moveRange(mainLabel, subLabel, sections.job);
+  const headingLabel = findTopLabel('ジョブ見出し');
+  const activityLabel = findTopLabel('活動時間');
+  moveRange(subLabel, headingLabel, sections.job);
+  moveRange(headingLabel, activityLabel, sections.job);
+
+  // デザイン：カードタイプ・テンプレート・画像・背景・フレーム・見開き設定・活動時間
+  appendControl(sections.design, 'cardTypeSelect');
+  appendControl(sections.design, 'templateSelect');
+  appendControl(sections.design, 'photoInput');
+  appendControl(sections.design, 'backgroundInput');
+  appendControl(sections.design, 'backgroundEditMode');
+  const bgHint = Array.from(panel.querySelectorAll('.hint-text')).find(p => p.textContent.includes('背景だけドラッグ'));
+  if (bgHint && bgHint.parentNode) sections.design.appendChild(bgHint);
+  const frameOptions = document.getElementById('frameOptions');
+  if (frameOptions && frameOptions.parentNode) sections.design.appendChild(frameOptions);
+  const spreadOptions = document.getElementById('spreadOptions');
+  if (spreadOptions && spreadOptions.parentNode) sections.design.appendChild(spreadOptions);
+  if (activityLabel) moveRange(activityLabel, findTopLabel('自己アピール'), sections.design);
+
+  // ギャザクラ：spreadOptions内から独立セクションへ移動
+  function moveWithLabelFromAnywhere(id, body){
+    const el = document.getElementById(id);
+    if (!el) return;
+    const lab = labelFor(id);
+    if (lab && lab.parentNode) {
+      body.appendChild(lab);
+      if (!lab.contains(el) && el.parentNode) body.appendChild(el);
+    } else if (el.parentNode) {
+      body.appendChild(el);
+    }
+  }
+  moveWithLabelFromAnywhere('gathererToggle', sections.gather);
+  const gathererOptions = document.getElementById('gathererOptions');
+  if (gathererOptions && gathererOptions.parentNode) sections.gather.appendChild(gathererOptions);
+  moveWithLabelFromAnywhere('crafterToggle', sections.gather);
+  const crafterOptions = document.getElementById('crafterOptions');
+  if (crafterOptions && crafterOptions.parentNode) sections.gather.appendChild(crafterOptions);
+
+  // 文字編集
+  appendControl(sections.text, 'fontSelect');
+  const fontHint = Array.from(panel.querySelectorAll('.hint-text')).find(p => p.textContent.includes('ジョブ見出しとジョブ内容'));
+  if (fontHint && fontHint.parentNode) sections.text.insertBefore(fontHint, sections.text.firstChild);
+  appendControl(sections.text, 'fontSize');
+  appendControl(sections.text, 'fontColor');
+  appendControl(sections.text, 'boldCheck');
+
+  // 保存
+  const saveButton = document.getElementById('saveButton');
+  const saveJson = document.getElementById('saveJson');
+  if (saveButton && saveButton.parentNode) sections.save.appendChild(saveButton);
+  if (saveJson && saveJson.parentNode) sections.save.appendChild(saveJson);
+  appendControl(sections.save, 'loadJson');
+  const guide = document.querySelector('.guide-button');
+  if (guide) {
+    const guideClone = guide.cloneNode(true);
+    guideClone.textContent = 'ⓘ 使い方ガイドを開く';
+    guideClone.style.justifyContent = 'center';
+    sections.save.appendChild(guideClone);
+  }
+
+  // ジョブカテゴリ自体も折りたたみ化
+  function compactJobGroups(scope){
+    scope.querySelectorAll('.job-group').forEach(group => {
+      if (group.closest('details.v32-job-accordion')) return;
+      const title = group.querySelector(':scope > .job-title');
+      if (!title) return;
+      const d = document.createElement('details');
+      d.className = 'v32-job-accordion';
+      const s = document.createElement('summary');
+      s.textContent = title.textContent.trim();
+      title.remove();
+      group.parentNode.insertBefore(d, group);
+      d.appendChild(s);
+      d.appendChild(group);
+    });
+  }
+  compactJobGroups(sections.job);
+
+  // 表紙風ではギャザクラ・見開き系を隠す。見開き時だけ表示。
+  window.updateV32AccordionVisibility = function(){
+    const layout = (window.App && App.state && App.state.layout) || 'portrait';
+    const isSpread = layout === 'magazine';
+    root.querySelector('.v32-section-gather')?.classList.toggle('v32-hidden', !isSpread);
+    // spreadOptions自体は既存UI制御もあるため、念のためここでも制御
+    if (spreadOptions) spreadOptions.hidden = !isSpread;
+  };
+
+  ['cardTypeSelect','templateSelect'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => setTimeout(window.updateV32AccordionVisibility, 50));
+  });
+
+  if (window.App && typeof App.render === 'function' && !App._v32RenderWrapped) {
+    const originalRender = App.render.bind(App);
+    App.render = function(){
+      const result = originalRender();
+      setTimeout(window.updateV32AccordionVisibility, 0);
+      return result;
+    };
+    App._v32RenderWrapped = true;
+  }
+  window.updateV32AccordionVisibility();
+
+  // 余った区切り線は非表示にしてコンパクト化
+  panel.querySelectorAll(':scope > hr').forEach(hr => hr.remove());
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+
+  const inputs=document.querySelectorAll(
+    'input, textarea, select'
+  );
+
+  inputs.forEach(el=>{
+
+    el.addEventListener('focus',()=>{
+
+      document.body.classList.add('editing');
+
+      setTimeout(()=>{
+        el.scrollIntoView({
+          behavior:'smooth',
+          block:'center'
+        });
+      },300);
+
+    });
+
+    el.addEventListener('blur',()=>{
+
+      setTimeout(()=>{
+
+        const active=document.activeElement;
+
+        if(
+          active &&
+          active.tagName !== 'INPUT' &&
+          active.tagName !== 'TEXTAREA' &&
+          active.tagName !== 'SELECT'
+        ){
+          document.body.classList.remove('editing');
+        }
+
+      },100);
+
+    });
+
+  });
+
+});
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => {
+      console.warn("Service Worker registration failed", err);
+    });
+  });
+}
+</script>
+</body>
+</html>
